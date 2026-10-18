@@ -1,4 +1,4 @@
-import os
+﻿import os
 import subprocess
 import whisper
 import librosa
@@ -7,9 +7,7 @@ import numpy as np
 from detectors.scam_detector import analyze_text
 
 
-print("Loading Whisper model...")
-model = whisper.load_model("base")
-print("Whisper model loaded!")
+model = None
 
 
 def convert_to_wav(input_path):
@@ -96,6 +94,10 @@ def calculate_audio_anomaly(audio, sample_rate):
 
 
 def analyze_audio(audio_path):
+    global model
+    if model is None:
+        print("Loading Whisper model for audio analysis...")
+        model = whisper.load_model("tiny")
 
     # 1. Convert audio/video to WAV
     wav_path = convert_to_wav(audio_path)
@@ -142,3 +144,4 @@ def analyze_audio(audio_path):
 
         "scam_language": scam_result
     }
+
