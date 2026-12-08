@@ -249,7 +249,7 @@ def analyze_url(url: str):
 
         # 8c. Free hosting often used for phishing pages
         if any(_matches_domain(hostname, d) for d in FREE_HOSTS):
-            score += 15
+            score += 20
             reasons.append("Hosted on a free website service often used for phishing")
 
         # 8d. Random-looking domain like 09178368489163jokamen.my.id
