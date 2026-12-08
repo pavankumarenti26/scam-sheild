@@ -1,16 +1,17 @@
-import os
+﻿import os
 import time
 import uuid
 import json
 from pathlib import Path
 
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request, Response
+from starlette.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from detectors.url_detector import analyze_url
 from detectors.scam_detector import analyze_text
-from detectors.voice_detector import analyze_audio
+from detectors.voice_detector import analyze_audio, AudioError
 from detectors.caller_detector import analyze_caller
 from detectors.risk_engine import calculate_risk
 
@@ -185,6 +186,12 @@ def api_status():
 def analyze_url_endpoint(request: URLRequest):
 
     result = analyze_url(request.url)
+
+    if result.get("is_valid") is False:
+        raise HTTPException(
+            status_code=400,
+            detail=result["reasons"][0]
+        )
 
     url_risk = result.get("risk_score", 0)
 
@@ -419,6 +426,12 @@ def analyze(request: AnalyzeRequest):
 
         result = analyze_url(request.content)
 
+        if result.get("is_valid") is False:
+            raise HTTPException(
+                status_code=400,
+                detail=result["reasons"][0]
+            )
+
         url_risk = result.get(
             "risk_score",
             0
@@ -456,10 +469,11 @@ def analyze(request: AnalyzeRequest):
     }:
 
         phone = request.phone_number.strip()
+        transcript_text = request.content.strip()
 
         if not phone:
-
-            phone = request.content.strip()
+            phone = transcript_text
+            transcript_text = ""
 
         if not phone:
 
@@ -471,7 +485,7 @@ def analyze(request: AnalyzeRequest):
         caller_result = analyze_caller(phone)
 
         caller_risk = caller_result.get(
-            "risk_score",
+            "caller_risk",
             0
         )
 
@@ -480,10 +494,9 @@ def analyze(request: AnalyzeRequest):
 
         # If transcript/content is provided,
         # analyze the caller's speech as well.
-        if request.content.strip():
-
+        if transcript_text:
             scam_result = analyze_text(
-                request.content
+                transcript_text
             )
 
             scam_language_risk = scam_result.get(
@@ -624,7 +637,8 @@ async def analyze_audio_endpoint(
         # Run Whisper + audio detector
         # ----------------------------------------------------
 
-        result = analyze_audio(
+        result = await run_in_threadpool(
+            analyze_audio,
             str(temp_path)
         )
 
@@ -737,6 +751,10 @@ async def analyze_audio_endpoint(
 
             "transcript": transcript,
 
+            "language": result.get("language", ""),
+
+            "english_text": result.get("english_text", ""),
+
             "voice_risk": voice_risk,
 
             "audio_properties": result.get(
@@ -752,6 +770,12 @@ async def analyze_audio_endpoint(
 
             "risk": final_risk
         }
+
+    except AudioError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
 
     except Exception as error:
 
@@ -832,6 +856,15 @@ def home():
 
     return FileResponse(
         file_path
+    )
+
+
+@app.get("/config.js")
+def serve_config():
+
+    return FileResponse(
+        FRONTEND_DIR / "config.js",
+        media_type="application/javascript"
     )
 
 

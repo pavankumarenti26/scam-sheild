@@ -1,7 +1,7 @@
-﻿fastapi
+fastapi
 uvicorn
 python-multipart
-openai-whisper
+faster-whisper
 librosa
 numpy
 scipy

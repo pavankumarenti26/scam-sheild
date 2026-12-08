@@ -14,7 +14,7 @@ ScamShield is a cybersecurity web application prototype that analyzes suspicious
 
 \- Caller indicator analysis
 
-\- Audio transcription using Whisper
+\- Audio transcription using Whisper (the tiny model through faster-whisper, so it fits Render's 512 MB free plan; other languages are translated to English before checking)
 
 \- Basic audio anomaly indicators using librosa
 
@@ -36,11 +36,11 @@ ScamShield is a cybersecurity web application prototype that analyzes suspicious
 
 \- SQLite
 
-\- OpenAI Whisper
+\- OpenAI Whisper (via faster-whisper / CTranslate2)
 
 \- librosa, NumPy, SciPy
 
-\- FFmpeg
+\- FFmpeg (through PyAV)
 
 \- Docker
 
@@ -83,6 +83,10 @@ Open http://localhost:10000 for the application and http://localhost:10000/docs 
 \- Set the `DATABASE_URL` environment variable to a Postgres database (for example a free Neon database) so accounts survive restarts. Without it, accounts are kept in a local SQLite file, which Render's free plan erases whenever the app restarts or sleeps.
 
 \- Threat-history access and deletion are disabled until authentication and authorization are configured.
+
+\- Log-in is currently switched off: the app opens straight to the dashboard as a guest. To turn it back on, set `SCAMSHIELD_LOGIN_REQUIRED` to `true` in `frontend/config.js`.
+
+\- On the free Render plan only the first 60 seconds of a recording are transcribed, to keep the server responsive (`SCAMSHIELD_MAX_AUDIO_SECONDS` changes this).
 
 
 

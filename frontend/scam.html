@@ -693,6 +693,12 @@ textarea:focus-visible {
     padding-left: 20px;
 }
 
+.result .result-extra {
+    margin-top: 10px;
+    color: #dbe6f5;
+    overflow-wrap: anywhere;
+}
+
 .field-label {
     color: #c3d0dc;
     font-size: 13px;
@@ -1117,7 +1123,7 @@ textarea:focus-visible {
         <div class="auth-brand"><div class="logo-icon">✓</div><div><strong>Scam Shield</strong><small>Private scam protection</small></div></div>
         <h1 id="auth-title">Welcome back</h1>
         <p id="auth-subtitle">Sign in to continue protecting your calls, messages, links, and recordings.</p>
-        <div class="auth-benefits"><span>Local-first analysis</span><span>Secure workspace</span><span>Real-time checks</span></div>
+        <div class="auth-benefits"><span>Explainable results</span><span>Secure workspace</span><span>Real-time checks</span></div>
         <div class="auth-tabs" role="tablist" aria-label="Account access">
             <button class="active" type="button" data-auth="login">Log in</button>
             <button type="button" data-auth="signup">Sign up</button>
@@ -1203,7 +1209,7 @@ textarea:focus-visible {
                 <p id="page-subtitle">Your personal protection center is ready.</p>
             </div>
             <div class="topbar-actions">
-                <div class="privacy-badge"><span class="privacy-dot"></span>Local analysis</div>
+                <div class="privacy-badge"><span class="privacy-dot"></span>Live analysis</div>
                 <button class="clear-button" id="clear-session" type="button">↺ Clear session</button>
                 <button class="clear-button" id="logout-button" type="button">Log out</button>
                 <div class="profile" aria-label="Profile">SG</div>
@@ -1220,11 +1226,11 @@ textarea:focus-visible {
                 <div class="security-info">
                     <div class="shield" aria-hidden="true">✓</div>
                     <div class="safe-text">
-                        <h2 id="security-heading">You are protected</h2>
-                        <p id="security-message">No suspicious activity has been detected.</p>
+                        <h2 id="security-heading">Ready to check</h2>
+                        <p id="security-message">Run a check to see how risky a message, link, caller or recording is.</p>
                     </div>
                 </div>
-                <div class="score"><strong id="security-score">98%</strong><small>security score</small></div>
+                <div class="score"><strong id="security-score">0</strong><small>checks run</small></div>
             </div>
             <div class="tools">
                 <article class="tool-card">
@@ -1248,17 +1254,17 @@ textarea:focus-visible {
                 <article class="tool-card audio-tool">
                     <div class="tool-icon">◉</div>
                     <h3>Analyze audio</h3>
-                    <p>Inspect an audio file locally for format, duration, channels, and signal level.</p>
-                    <button data-open="audio-check">Inspect audio</button>
+                    <p>Turn a call recording into text with Whisper and check what was said.</p>
+                    <button data-open="audio-check">Analyze audio</button>
                 </article>
             </div>
             <div class="dashboard-lower">
                 <section class="metrics" aria-label="Protection metrics">
                     <div class="section-label">Protection metrics</div>
                     <div class="metric-grid">
-                        <div class="metric"><strong id="scan-count">0</strong><span>checks today</span></div>
-                        <div class="metric"><strong>24/7</strong><span>monitoring</span></div>
-                        <div class="metric"><strong>3</strong><span>active shields</span></div>
+                        <div class="metric"><strong id="scan-count">0</strong><span>checks this session</span></div>
+                        <div class="metric"><strong id="warning-count">0</strong><span>warnings found</span></div>
+                        <div class="metric"><strong id="top-risk">-</strong><span>highest risk</span></div>
                     </div>
                 </section>
                 <section class="guidance" aria-label="Security guidance">
@@ -1285,7 +1291,7 @@ textarea:focus-visible {
                 <h2>Check a URL</h2>
                 <p>Inspect a link for common warning signs before you visit it.</p>
                 <form class="check-form" id="url-form">
-                    <input id="url-input" type="url" placeholder="https://example.com" required>
+                    <input id="url-input" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://example.com or example.com" required>
                     <button class="primary-button" type="submit">Check URL</button>
                     <div class="result" id="url-result" role="status"></div>
                 </form>
@@ -1295,17 +1301,17 @@ textarea:focus-visible {
         <section class="panel" id="call-check">
             <div class="form-card">
                 <h2>Analyze caller transcript</h2>
-                <p>Paste notes or a transcript. The analysis runs locally in this browser.</p>
+                <p>Enter the number that called you. Add your notes, or attach the recording to have it transcribed.</p>
                 <form class="check-form" id="call-form">
                     <label class="field-label" for="caller-number">Caller mobile number</label>
-                    <input id="caller-number" type="tel" inputmode="tel" autocomplete="tel" placeholder="+1 555 123 4567" required>
+                    <input id="caller-number" type="tel" inputmode="tel" autocomplete="tel" placeholder="+91 90000 12345" required>
                     <div class="result" id="number-result" role="status"></div>
                     <label class="field-label" for="call-input">Call notes or transcript (optional)</label>
                     <textarea id="call-input" rows="7" placeholder="Paste a call transcript or your notes here..."></textarea>
                     <label class="file-picker" for="call-audio-input">
                         <strong>Attach the call recording (optional)</strong>
-                        <span>Keep the audio local while reviewing the transcript</span>
-                        <input id="call-audio-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.mp4,.webm,.ogg">
+                        <span>It is transcribed with Whisper and checked with your notes</span>
+                        <input id="call-audio-input" type="file" accept=".mp3,.wav,.m4a,.mp4,.ogg,.webm,audio/*">
                     </label>
                     <audio class="audio-preview" id="call-audio-preview" controls></audio>
                     <button class="primary-button" type="submit">Analyze caller</button>
@@ -1317,12 +1323,12 @@ textarea:focus-visible {
         <section class="panel" id="audio-check">
             <div class="form-card">
                 <h2>Analyze an audio file</h2>
-                <p>Select a recording to inspect it locally. Nothing is uploaded.</p>
+                <p>Upload a recording (up to 10 MB). ScamShield turns the speech into text with Whisper, checks it for scam signals and looks for unusual audio.</p>
                 <form class="check-form" id="audio-form">
                     <label class="file-picker" for="audio-input">
                         <strong>Choose an audio recording</strong>
-                        <span>MP3, WAV, M4A, OGG, or another browser-supported format</span>
-                        <input id="audio-input" type="file" accept="audio/*" required>
+                        <span>MP3, WAV, M4A, MP4, OGG or WEBM</span>
+                        <input id="audio-input" type="file" accept=".mp3,.wav,.m4a,.mp4,.ogg,.webm,audio/*" required>
                     </label>
                     <audio class="audio-preview" id="audio-preview" controls></audio>
                     <div class="audio-facts" id="audio-facts" aria-live="polite">
@@ -1339,7 +1345,7 @@ textarea:focus-visible {
         <section class="panel" id="activity">
             <div class="activity-card">
                 <h2>Recent activity</h2>
-                <p>Your latest local checks appear here.</p>
+                <p>Your checks from this session appear here.</p>
                 <div class="activity-list" id="activity-list">
                     <div class="activity-item"><span>Protection enabled</span><small>Just now</small></div>
                 </div>
@@ -1373,6 +1379,7 @@ textarea:focus-visible {
     </main>
 </div>
 
+<script src="config.js"></script>
 <script>
 async function api(path, body) {
     const response = await fetch(path, {
@@ -1490,8 +1497,8 @@ const titles = {
     'message-check': ['Scan a message', 'Look for language commonly used in scams'],
     'url-check': ['Check a URL', 'Review a link before opening it'],
     'call-check': ['Analyze caller', 'Look for pressure and impersonation tactics'],
-    'audio-check': ['Analyze audio', 'Inspect a recording privately on this device'],
-    activity: ['Recent activity', 'Your latest local security checks'],
+    'audio-check': ['Analyze audio', 'Transcribe a recording and check it for scam signals'],
+    activity: ['Recent activity', 'Your checks from this session'],
     profile: ['My profile', 'Your saved Scam Shield account information']
 };
 
@@ -1502,9 +1509,17 @@ function showPanel(panelId) {
     localStorage.setItem('scanShieldLastPanel', panelId);
 }
 
-api('/api/me')
-    .then(data => enterApp(data.user))
-    .catch(() => window.location.replace('index.html'));
+if (window.SCAMSHIELD_LOGIN_REQUIRED === false) {
+    // Log-in is switched off for now (see config.js)
+    document.getElementById('logout-button').hidden = true;
+    document.querySelector('[data-panel="profile"]').hidden = true;
+    if (localStorage.getItem('scanShieldLastPanel') === 'profile') localStorage.removeItem('scanShieldLastPanel');
+    enterApp({ name: 'Guest', age: '-', mobile: '-', gender: '-', email: 'Log-in is switched off for now', address: '-' });
+} else {
+    api('/api/me')
+        .then(data => enterApp(data.user))
+        .catch(() => window.location.replace('index.html'));
+}
 
 document.getElementById('clear-session').addEventListener('click', () => {
     document.querySelectorAll('form').forEach(form => form.reset());
@@ -1522,7 +1537,10 @@ document.getElementById('clear-session').addEventListener('click', () => {
     selectedCallAudio = null;
     selectedAudio = null;
     checksToday = 0;
+    warningsFound = 0;
+    topRisk = null;
     scanCount.textContent = '0';
+    updateDashboard();
     activityList.innerHTML = '<div class="activity-item"><span>Protection enabled</span><small>Just now</small></div>';
     showPanel('dashboard');
 });
@@ -1531,9 +1549,42 @@ document.querySelectorAll('[data-panel], [data-open]').forEach(control => {
     control.addEventListener('click', () => showPanel(control.dataset.panel || control.dataset.open));
 });
 
+const LEVEL_ORDER = { SAFE: 0, CAUTION: 1, HIGH: 2, CRITICAL: 3 };
+let warningsFound = 0;
+let topRisk = null;
+
+function recordCheck(risk) {
+    if (!risk || !risk.risk_level) return;
+    if (risk.risk_level !== 'SAFE') warningsFound += 1;
+    if (!topRisk || risk.risk_score > topRisk.risk_score) topRisk = risk;
+    updateDashboard();
+}
+
+function updateDashboard() {
+    document.getElementById('warning-count').textContent = warningsFound;
+    document.getElementById('top-risk').textContent = topRisk ? `${topRisk.risk_score}` : '-';
+    document.getElementById('security-score').textContent = checksToday;
+    const heading = document.getElementById('security-heading');
+    const message = document.getElementById('security-message');
+    if (!checksToday) {
+        heading.textContent = 'Ready to check';
+        message.textContent = 'Run a check to see how risky a message, link, caller or recording is.';
+    } else if (topRisk && LEVEL_ORDER[topRisk.risk_level] >= 2) {
+        heading.textContent = 'Scam signals found';
+        message.textContent = `Your riskiest check was ${topRisk.risk_level} (${topRisk.risk_score}/100). Don’t pay or share codes until you verify it.`;
+    } else if (warningsFound) {
+        heading.textContent = 'Some warnings found';
+        message.textContent = 'At least one check needs care. Verify it through an official number or website.';
+    } else {
+        heading.textContent = 'No scam signals so far';
+        message.textContent = 'Nothing you checked this session looked risky. Stay careful with unknown senders.';
+    }
+}
+
 function addActivity(label) {
     checksToday += 1;
     scanCount.textContent = checksToday;
+    updateDashboard();
     const item = document.createElement('div');
     item.className = 'activity-item';
     item.innerHTML = `<span>${label}</span><small>Just now</small>`;
@@ -1545,15 +1596,40 @@ function showResult(element, message, type) {
     element.className = `result visible ${type}`;
 }
 
-function showRiskResult(element, risk, reasons) {
-    const level = risk.risk_level || 'SAFE';
-    const type = level === 'SAFE' ? 'safe' : (level === 'CAUTION' ? 'warning' : 'danger');
-    const advice = {
+const ADVICE = {
+    message: {
         SAFE: 'No common scam signals found. Stay cautious with unknown senders.',
         CAUTION: 'Be careful. Check with the sender through an official number before you act.',
         HIGH: 'Verify before paying. Call the bank or person on a number you already trust.',
         CRITICAL: 'Do not send money or share any OTP, PIN or password.'
-    }[level] || '';
+    },
+    url: {
+        SAFE: 'No common warning signs in this link. Still check the address before you log in or pay.',
+        CAUTION: 'Be careful with this link. Type the official website address yourself instead.',
+        HIGH: 'This looks like a phishing link. Do not open it or enter any details.',
+        CRITICAL: 'Do not open this link. It shows several signs of a phishing site.'
+    },
+    call: {
+        SAFE: 'No warning signs found. A clean result does not prove the caller is genuine.',
+        CAUTION: 'Be careful. Hang up and call the organization on its official number.',
+        HIGH: 'This call shows scam tactics. Hang up and do not pay or share any codes.',
+        CRITICAL: 'This looks like a scam call. Do not send money or share any OTP, PIN or password.'
+    },
+    audio: {
+        SAFE: 'No scam signals found in what was said.',
+        CAUTION: 'Some warning signs in this recording. Verify before you act on it.',
+        HIGH: 'This recording shows scam tactics. Do not pay or share any codes.',
+        CRITICAL: 'This sounds like a scam. Do not send money or share any OTP, PIN or password.'
+    }
+};
+
+function showRiskResult(element, risk, reasons, extras = [], kind = 'message') {
+    const level = risk.risk_level || 'SAFE';
+    const type = level === 'SAFE' ? 'safe' : (level === 'CAUTION' ? 'warning' : 'danger');
+    const advice = (ADVICE[kind] || ADVICE.message)[level] || '';
+    // Hide neutral notes ("No ... detected") when there are real warnings
+    const warnings = reasons.filter(reason => !/^No (strong|major|common)/.test(reason));
+    if (warnings.length) reasons = warnings;
     element.replaceChildren();
     const heading = document.createElement('strong');
     heading.textContent = `${level} risk · ${risk.risk_score}/100`;
@@ -1569,7 +1645,16 @@ function showRiskResult(element, risk, reasons) {
         });
         element.append(list);
     }
+    extras.filter(Boolean).forEach(([label, value]) => {
+        const line = document.createElement('p');
+        line.className = 'result-extra';
+        const name = document.createElement('b');
+        name.textContent = `${label}: `;
+        line.append(name, document.createTextNode(value));
+        element.append(line);
+    });
     element.className = `result visible ${type}`;
+    recordCheck(risk);
 }
 
 function localMessageCheck(message) {
@@ -1616,73 +1701,123 @@ callAudioInput.addEventListener('change', () => {
     callAudioPreview.classList.add('visible');
 });
 
-function classifyCallerNumber(value) {
-    const digits = value.replace(/\D/g, '');
-    if (digits.length < 7) return null;
-    if (/^(\d)\1+$/.test(digits) || /^(?:1234567|7654321)/.test(digits)) {
-        return { type: 'warning', reason: 'an unusual repeated or sequential pattern' };
-    }
-    if (/^(?:1900|900|976|979)/.test(digits)) {
-        return { type: 'warning', reason: 'a premium-rate number pattern' };
-    }
-    return { type: 'safe', reason: 'no obvious local warning pattern' };
-}
-
 const callerNumberInput = document.getElementById('caller-number');
 const numberResult = document.getElementById('number-result');
 
-callerNumberInput.addEventListener('input', () => {
-    const assessment = classifyCallerNumber(callerNumberInput.value);
-    if (!assessment) {
+callerNumberInput.addEventListener('change', async () => {
+    const phone = callerNumberInput.value.trim();
+    if (phone.replace(/\D/g, '').length < 7) {
         numberResult.className = 'result';
         numberResult.textContent = '';
         return;
     }
-    const message = assessment.type === 'warning'
-        ? `Caution: this number matches ${assessment.reason}.`
-        : 'No obvious local warning pattern found. This does not confirm the caller is legitimate.';
-    showResult(numberResult, message, assessment.type);
-});
-
-document.getElementById('url-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const url = document.getElementById('url-input').value;
-    const parsedUrl = new URL(url);
-    const result = document.getElementById('url-result');
-    const risky = parsedUrl.protocol !== 'https:' || /@|xn--|\d{1,3}(?:\.\d{1,3}){3}/.test(parsedUrl.hostname);
-    if (risky) {
-        showResult(result, 'Warning: this URL has a risky pattern. Avoid opening it unless you trust the source.', 'warning');
-        addActivity('URL check flagged a warning');
-    } else {
-        showResult(result, 'No obvious URL warning signs found. Check the domain before continuing.', 'safe');
-        addActivity('URL check completed');
+    try {
+        const data = await api('/analyze', { type: 'call', phone_number: phone, content: '' });
+        const info = data.caller_analysis || {};
+        const reasons = (info.reasons || []).map(reason => reason.replace(/\.?$/, '.')).join(' ');
+        showResult(numberResult, info.caller_risk >= 10
+            ? `Caution: ${reasons} A number alone can't prove fraud.`
+            : `${reasons} This does not confirm the caller is genuine.`,
+            info.caller_risk >= 10 ? 'warning' : 'safe');
+    } catch (error) {
+        numberResult.className = 'result';
+        numberResult.textContent = '';
     }
 });
 
-document.getElementById('call-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const callerNumber = callerNumberInput.value.trim();
-    const numberAssessment = classifyCallerNumber(callerNumber);
-    if (!numberAssessment) return;
-    const transcript = document.getElementById('call-input').value.toLowerCase();
-    const warningGroups = [
-        ['urgency', ['urgent', 'right now', 'immediately', 'act today', 'do not hang up']],
-        ['impersonation', ['police', 'bank security', 'government', 'irs', 'support team', 'investigator']],
-        ['payment request', ['gift card', 'wire transfer', 'crypto', 'send money', 'payment', 'fee']],
-        ['information request', ['password', 'pin', 'security code', 'verification code', 'social security']]
+const ALLOWED_AUDIO = ['.mp3', '.wav', '.m4a', '.mp4', '.ogg', '.webm'];
+const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
+
+function audioProblem(file) {
+    const name = (file.name || '').toLowerCase();
+    if (!ALLOWED_AUDIO.some(ext => name.endsWith(ext))) return 'Please choose an MP3, WAV, M4A, MP4, OGG or WEBM file.';
+    if (file.size > MAX_AUDIO_BYTES) return 'This file is larger than 10 MB. Please trim it or choose a shorter recording.';
+    if (!file.size) return 'This file is empty.';
+    return '';
+}
+
+async function uploadAudio(file) {
+    const form = new FormData();
+    form.append('file', file, file.name);
+    const response = await fetch('/analyze-audio', { method: 'POST', body: form, credentials: 'same-origin' });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        throw new Error(typeof data.detail === 'string' ? data.detail : 'The server could not analyze this recording. Please try again.');
+    }
+    return data;
+}
+
+function slowNotice(element, firstText) {
+    const steps = [
+        firstText,
+        'Still working: the free server is slow, and the first recording also loads Whisper…',
+        'Almost there: transcribing the speech…'
     ];
-    const matches = warningGroups.filter(([, words]) => words.some(word => transcript.includes(word)));
+    let index = 0;
+    showResult(element, steps[0], 'warning');
+    return setInterval(() => {
+        index = Math.min(index + 1, steps.length - 1);
+        showResult(element, steps[index], 'warning');
+    }, 20000);
+}
+
+document.getElementById('url-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const url = document.getElementById('url-input').value.trim();
+    const result = document.getElementById('url-result');
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    showResult(result, 'Checking the link...', 'warning');
+    try {
+        const data = await api('/analyze-url', { url });
+        showRiskResult(result, data.risk, data.reasons || [],
+            [data.url_analysis && data.url_analysis.hostname ? ['Domain', data.url_analysis.hostname] : null], 'url');
+        addActivity(data.risk.risk_level === 'SAFE' ? 'URL check completed' : `URL check: ${data.risk.risk_level} risk`);
+    } catch (error) {
+        showResult(result, error.status === 400 ? error.message : 'Could not reach the server. Please try again in a moment.', 'warning');
+    } finally {
+        if (button) button.disabled = false;
+    }
+});
+
+document.getElementById('call-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    const phone = callerNumberInput.value.trim();
+    const notes = document.getElementById('call-input').value.trim();
     const result = document.getElementById('call-result');
-    const attachmentNote = selectedCallAudio ? ` Recording attached: ${selectedCallAudio.name}.` : '';
-    if (matches.length || numberAssessment.type === 'warning') {
-        const labels = matches.map(([label]) => label).join(', ');
-        const numberNote = numberAssessment.type === 'warning' ? ` The number matches ${numberAssessment.reason}.` : '';
-        const transcriptNote = labels ? ` The transcript shows ${labels} signals.` : '';
-        showResult(result, `Warning:${numberNote}${transcriptNote} End the call and contact the organization using an official number.${attachmentNote}`, 'warning');
-        addActivity('Call analysis flagged a warning');
-    } else {
-        showResult(result, `No obvious number or transcript scam signals found. This does not confirm the caller is legitimate.${attachmentNote}`, 'safe');
-        addActivity('Call analysis completed');
+    const button = event.submitter;
+    if (selectedCallAudio) {
+        const problem = audioProblem(selectedCallAudio);
+        if (problem) { showResult(result, problem, 'warning'); return; }
+    }
+    if (button) button.disabled = true;
+    let timer = null;
+    try {
+        let transcript = '';
+        let audio = null;
+        if (selectedCallAudio) {
+            timer = slowNotice(result, 'Uploading and transcribing the recording. This can take up to a minute…');
+            audio = await uploadAudio(selectedCallAudio);
+            transcript = audio.english_text || audio.transcript || '';
+            clearInterval(timer); timer = null;
+        }
+        showResult(result, 'Analyzing the caller...', 'warning');
+        const content = [notes, transcript].filter(Boolean).join('\n');
+        const data = await api('/analyze', { type: 'call', phone_number: phone, content });
+        const reasons = data.reasons || [];
+        if (audio && audio.voice_analysis) {
+            (audio.voice_analysis.reasons || []).forEach(reason => { if (!reasons.includes(reason)) reasons.push(reason); });
+        }
+        showRiskResult(result, data.risk, reasons, [
+            audio ? ['Transcript', audio.transcript || '(no speech recognised)'] : null,
+            audio && audio.english_text ? ['In English', audio.english_text] : null
+        ], 'call');
+        addActivity(data.risk.risk_level === 'SAFE' ? 'Caller check completed' : `Caller check: ${data.risk.risk_level} risk`);
+    } catch (error) {
+        showResult(result, error.message || 'Could not reach the server. Please try again in a moment.', 'warning');
+    } finally {
+        if (timer) clearInterval(timer);
+        if (button) button.disabled = false;
     }
 });
 
@@ -1691,26 +1826,25 @@ const audioInput = document.getElementById('audio-input');
 const audioPreview = document.getElementById('audio-preview');
 const audioFacts = document.getElementById('audio-facts');
 
-audioInput.addEventListener('change', () => {
+audioInput.addEventListener('change', async () => {
     selectedAudio = audioInput.files[0];
     if (!selectedAudio) return;
     audioPreview.src = URL.createObjectURL(selectedAudio);
     audioPreview.classList.add('visible');
     audioFacts.classList.add('visible');
-    document.getElementById('audio-format').textContent = selectedAudio.type.replace('audio/', '').toUpperCase() || 'AUDIO';
+    const extension = (selectedAudio.name.split('.').pop() || 'audio').toUpperCase();
+    document.getElementById('audio-format').textContent = extension;
     document.getElementById('audio-duration').textContent = 'Reading...';
+    document.getElementById('audio-level').textContent = '-';
+    audioPreview.onerror = () => {
+        document.getElementById('audio-duration').textContent = '-';
+    };
     audioPreview.onloadedmetadata = () => {
+        if (!isFinite(audioPreview.duration)) return;
         const minutes = Math.floor(audioPreview.duration / 60);
         const seconds = Math.round(audioPreview.duration % 60).toString().padStart(2, '0');
         document.getElementById('audio-duration').textContent = `${minutes}:${seconds}`;
     };
-});
-
-document.getElementById('audio-form').addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!selectedAudio) return;
-    const result = document.getElementById('audio-result');
-    let level = 'Unavailable';
     try {
         const audioContext = new (window.AudioContext || window.webkitAudioContext)();
         const buffer = await audioContext.decodeAudioData(await selectedAudio.arrayBuffer());
@@ -1723,14 +1857,45 @@ document.getElementById('audio-form').addEventListener('submit', async event => 
             count += 1;
         }
         const decibels = 20 * Math.log10(Math.sqrt(total / count) || 0.0001);
-        level = decibels > -12 ? 'High' : decibels > -35 ? 'Typical' : 'Low';
-        document.getElementById('audio-level').textContent = level;
+        document.getElementById('audio-level').textContent = decibels > -12 ? 'High' : decibels > -35 ? 'Typical' : 'Low';
         await audioContext.close();
     } catch (error) {
-        document.getElementById('audio-level').textContent = level;
+        document.getElementById('audio-level').textContent = 'Unavailable';
     }
-    showResult(result, `Audio inspected locally: ${selectedAudio.name}. Review the recording carefully and verify the caller independently before acting.`, 'safe');
-    addActivity('Audio analysis completed');
+});
+
+document.getElementById('audio-form').addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!selectedAudio) return;
+    const result = document.getElementById('audio-result');
+    const problem = audioProblem(selectedAudio);
+    if (problem) { showResult(result, problem, 'warning'); return; }
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    const timer = slowNotice(result, 'Uploading and transcribing with Whisper. This can take up to a minute…');
+    try {
+        const data = await uploadAudio(selectedAudio);
+        clearInterval(timer);
+        const props = data.audio_properties || {};
+        const seconds = props.duration_seconds;
+        if (seconds) {
+            const minutes = Math.floor(seconds / 60);
+            document.getElementById('audio-duration').textContent = `${minutes}:${Math.round(seconds % 60).toString().padStart(2, '0')}`;
+        }
+        const languageNames = { en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam', mr: 'Marathi', bn: 'Bengali', gu: 'Gujarati', ur: 'Urdu' };
+        showRiskResult(result, data.risk, data.reasons || [], [
+            ['Transcript', data.transcript || '(no speech recognised)'],
+            data.english_text ? ['In English', data.english_text] : null,
+            data.language ? ['Language', languageNames[data.language] || data.language] : null,
+            props.trimmed ? ['Note', `Only the first ${Math.round(props.analysed_seconds)} seconds were analysed.`] : null
+        ], 'audio');
+        addActivity(data.risk.risk_level === 'SAFE' ? 'Audio analysis completed' : `Audio analysis: ${data.risk.risk_level} risk`);
+    } catch (error) {
+        clearInterval(timer);
+        showResult(result, error.message || 'Could not reach the server. Please try again in a moment.', 'warning');
+    } finally {
+        if (button) button.disabled = false;
+    }
 });
 </script>
 </body>
