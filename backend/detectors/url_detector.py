@@ -70,10 +70,38 @@ OFFICIAL_DOMAINS = [
     "whatsapp.com",
     "incometax.gov.in",
     "rbi.org.in",
+    "irctc.co.in",
+    "uidai.gov.in",
+    "indiapost.gov.in",
     "npci.org.in",
     "gov.in",
     "nic.in",
 ]
+
+# Big brands phishing kits copy worldwide (matched as whole words in the link)
+GLOBAL_BRANDS = [
+    "paypal", "apple", "icloud", "microsoft", "office365", "outlook", "netflix",
+    "amazon", "facebook", "instagram", "whatsapp", "yahoo", "gmail", "google",
+    "wellsfargo", "chase", "bankofamerica", "citi", "citibank", "hsbc", "barclays",
+    "santander", "postbank", "mbna", "royalbank", "scotia", "scotiabank",
+    "desjardins", "tangerine", "cibc", "simplii", "usps", "fedex", "dhl",
+    "coinbase", "binance", "metamask", "verizon", "att", "sbi", "hdfc", "icici",
+    "paytm", "phonepe", "indiapost", "irctc", "aadhaar", "uidai", "incometax",
+]
+
+# Free website builders and hosts that phishing pages are often put on
+FREE_HOSTS = [
+    "000webhostapp.com", "wcomhost.com", "temporary.link", "weebly.com",
+    "wixsite.com", "firebaseapp.com", "web.app", "netlify.app", "vercel.app",
+    "glitch.me", "pages.dev", "blogspot.com", "ngrok.io", "ngrok-free.app",
+    "duckdns.org", "my.id", "repl.co", "herokuapp.com", "godaddysites.com",
+    "square.site", "sites.google.com", "forms.gle",
+]
+
+LOGIN_WORDS = re.compile(
+    r"(login|log-in|signin|sign-in|logon|verify|verification|password|passwd|"
+    r"pass\.php|account|banking|secure|credential|update)"
+)
 
 URL_SHORTENERS = [
     "bit.ly",
@@ -110,6 +138,17 @@ SUSPICIOUS_EXTENSIONS = [
 
 def _matches_domain(hostname, domain):
     return hostname == domain or hostname.endswith("." + domain)
+
+
+SECOND_LEVEL = {"co", "com", "gov", "org", "net", "ac", "nic", "edu", "res", "gen", "firm", "ind"}
+
+
+def _registrable(hostname):
+    """example.com from a.b.example.com, irctc.co.in from www.irctc.co.in"""
+    labels = hostname.split(".")
+    if len(labels) >= 3 and labels[-2] in SECOND_LEVEL and len(labels[-1]) == 2:
+        return ".".join(labels[-3:])
+    return ".".join(labels[-2:])
 
 
 def analyze_url(url: str):
@@ -193,8 +232,48 @@ def analyze_url(url: str):
                 "(not the official website)"
             )
 
-    # 9. Too many subdomains
-    if hostname.count(".") >= 3 and not is_official and not is_ip:
+    tokens = [t for t in re.split(r"[^a-z0-9]+", url_lower) if t]
+    site = _registrable(hostname) if not is_ip else hostname
+    site_tokens = [t for t in re.split(r"[^a-z0-9]+", site) if t]
+
+    if not is_official:
+        # 8b. A big brand's name in the link, but the link isn't on its website
+        if not brand_found:
+            copied = next((b for b in GLOBAL_BRANDS if b in tokens and b not in site_tokens), None)
+            if copied:
+                brand_found = copied
+                score += 25
+                reasons.append(
+                    f"Mentions {copied.upper()} but the link is not on its website"
+                )
+
+        # 8c. Free hosting often used for phishing pages
+        if any(_matches_domain(hostname, d) for d in FREE_HOSTS):
+            score += 15
+            reasons.append("Hosted on a free website service often used for phishing")
+
+        # 8d. Random-looking domain like 09178368489163jokamen.my.id
+        if any(sum(ch.isdigit() for ch in label) >= 5 or len(label) >= 25
+               for label in hostname.split(".")[:-1]) and not is_ip:
+            score += 15
+            reasons.append("Random-looking domain name")
+
+        # 8e. Asks for a log-in over an unencrypted connection
+        path = url_lower.split(hostname, 1)[-1]
+        if has_scheme and parsed.scheme.lower() == "http" and LOGIN_WORDS.search(path):
+            score += 20
+            reasons.append("Sign-in or account page without HTTPS")
+
+        # 8f. Long random codes in the path, typical of phishing kits
+        if re.search(r"[0-9a-f]{16,}|[a-z0-9]{30,}", path):
+            score += 10
+            reasons.append("Random code in the link")
+
+    # 9. Too many subdomains (a.b.c.example.com)
+    extra_labels = len(hostname.split(".")) - len(site.split(".")) if not is_ip else 0
+    if hostname.startswith("www."):
+        extra_labels -= 1
+    if extra_labels >= 2 and not is_official:
         score += 15
         reasons.append("Unusually complex domain structure")
 
