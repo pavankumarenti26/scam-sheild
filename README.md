@@ -10,7 +10,7 @@ ScamShield is a cybersecurity web application prototype that analyzes suspicious
 
 \- URL analysis
 
-\- Scam message analysis
+\- Scam message analysis, covering bank/KYC, OTP, electricity bill, parcel, lottery, loan, task-based job, investment and crypto, "digital arrest" (fake police/CBI/customs), e-challan, reward-point APK, wrong UPI transfer, QR code "to receive", AnyDesk/screen-sharing and PM Kisan scams, in English and in Hindi or Telugu typed in English letters
 
 \- Caller indicator analysis
 
@@ -92,13 +92,15 @@ Open http://localhost:10000 for the application and http://localhost:10000/docs 
 
 \## Testing
 
-`python tests/real_examples.py` checks the detectors against real examples: scam SMS published by Indian fraud-awareness sites, genuine bank/shop/college messages, reported phishing links from the public Phishing.Database project, and genuine Indian websites. Add `--live https://scam-sheild-i9fz.onrender.com` to run the same checks, plus audio uploads, against a running server.
+`python tests/real_examples.py` checks the detectors against real examples: scam SMS published by Indian banks, PIB Fact Check and fraud-awareness sites, genuine bank/shop/college messages, reported phishing links from the public Phishing.Database project, and genuine Indian websites. Add `--live https://scam-sheild-i9fz.onrender.com` to run the same checks, plus audio uploads, against a running server.
 
 Latest results (December 2026):
 
-\- Scam SMS: 17/17 High or Critical; the one ambiguous refund message is Caution
+\- Scam SMS: 84/84 High or Critical, across 15+ scam types; the one ambiguous refund message is Caution
 
-\- Genuine messages: 14/14 Safe
+\- Genuine messages: 69/69 Safe, including look-alikes of each scam type (real e-challans from parivahan.gov.in, bank bill reminders, delivery OTPs, IPO allotments, friends chatting in Hinglish and Telugu)
+
+\- Messages written after the rules, checked once before any fixes: 28 of 36 scams caught and 25 of 30 genuine messages Safe. The misses were then fixed and added to the tests. Expect a similar share of brand-new wording to slip through.
 
 \- Phishing links: 283/300 warned in a random sample (189 High or Critical); genuine sites: 30/30 Safe
 
@@ -108,7 +110,7 @@ Latest results (December 2026):
 
 \## Known Limitations
 
-\- Rules are keyword and pattern based, so new scam wording can slip through and some unusual genuine messages may get a warning.
+\- Rules are keyword and pattern based, so new scam wording can slip through and some unusual genuine messages may get a warning. On messages it had never seen, it caught about 4 in 5 scams on the first try.
 
 \- Hindi, Telugu and other Indian-language speech is not transcribed reliably: the tiny Whisper model that fits the free 512 MB plan is weak at these languages. A larger model needs a bigger server.
 

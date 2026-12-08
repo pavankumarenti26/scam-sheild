@@ -8,9 +8,13 @@ Run the same checks against a running server (local or Render):
     python tests/real_examples.py --live https://scam-sheild-i9fz.onrender.com
 
 Sources of the examples:
-- Scam SMS: examples published by Indian fraud-awareness sites
-  (scamdekho.in, razorpay.com, tradebrains.in, moneylife.in), plus one
-  message a user received.
+- Scam SMS: examples published by Indian banks, PIB Fact Check reports,
+  police and fraud-awareness sites (scamdekho.in, razorpay.com,
+  tradebrains.in, moneylife.in, telanganatoday.com, paytm.com, oneindia.com),
+  plus one message a user received. Newer types: digital arrest, task jobs,
+  investment groups, e-challan, reward-point APKs, wrong UPI transfer,
+  QR code "to receive", AnyDesk, PM Kisan, and Hindi / Telugu typed in
+  English letters.
 - Genuine messages: written in the real formats Indian banks, shops,
   colleges and friends use.
 - Phishing links: reported links from the public Phishing.Database
@@ -50,6 +54,87 @@ SCAM_MESSAGES = [
     "Dear Customer, Your electricity bill is due, Your power supply will be cut off tonight if you don't pay now: bill-update.co.in",
     "Your gas supply will be disconnected tonight at 9:30pm unless you update your bill right now. Call this number.",
     "I am a sbi bank we have blocked your debit card so pay 2000/- for unlock",
+
+    # --- More scam types (added Dec 2026) ---
+    # Fake police / CBI / customs ('digital arrest')
+    'This is Mumbai Police Cyber Cell. A parcel in your name with drugs and fake passports was seized by customs. You are under digital arrest. Stay on the video call and do not tell anyone.',
+    'CBI officer here. Your Aadhaar is linked to a money laundering case. Transfer your savings to the RBI supervision account for verification or an arrest warrant will be issued.',
+    'FedEx: Your parcel to Taiwan contains illegal items and 5 passports. Press 1 to talk to customs officer, else police case will be filed.',
+    # Task-based part-time jobs
+    'Are you interested in a part-time work-from-home opportunity? Earn ₹500–₹5,000 daily by liking YouTube videos.',
+    'Want to work from home and earn daily? Tasks take 1 hour. Payments via UPI. Start now',
+    'Part-time job alert! Earn ₹1,500/day by filling surveys. Limited seats: workfast-india.link',
+    'Hello, we are hiring. Get ₹150 per like on YouTube videos. Contact us on Telegram @hr_priya',
+    # Investment and trading groups
+    'Invest ₹10,000 now and get ₹1 lakh back in just one month – guaranteed!',
+    'Welcome to VIP Stock Club. Get exclusive IPO allotment and 30% monthly returns. Download our trading app now.',
+    'Double your money in just 10 days with our crypto trading plan. Guaranteed profit.',
+    # Fake traffic e-challan
+    'Unpaid challan for overspeeding Rs 500. Pay immediately to avoid court case: echallan-parivahan.xyz/pay',
+    'Your vehicle TS09AB1234 has a pending e-challan of Rs.1000. Pay now: bit.ly/3xYzq',
+    # Reward points and APK files
+    'Dear Value Customer, Your SBI NetBanking Reward Points (Rs 9980.00) will expire today! Now Redeem through SBI REWARD App. Install & claim your reward by cash deposit in your account. Thankyou Team-SBI.',
+    'Hi User Your -S.B.I YONO MC R’ewards Point E’xpire Rs.7854 today P’lease C’onvert to cash click link https://bitly.ws/3e5Cd',
+    'Dear Customer Account- Yono SBI net banking Reward point INR Rs.9895 will be Today expiry... click Link -nct.short.gv/Me',
+    # Electricity bill (texts as published)
+    'Dear customer Your Electricity power will be disconnected. Tonight at 9.30 pm from electricity office. because your previous month bill was not update. Please immediately contact with. Our electricity officer 9876543210 Thank you.',
+    'Dear customer ur Electricity power will be disconnected. Tonight at 9:30 from electricity officer. Ur previous month bill was not update. Please immediately contact with electricity officer +91 98480 12345. Thanks.',
+    # PAN / KYC (text as published)
+    'DEAR USER, Your A/C will be blocked today. update PANCARD for KYC. verify your account login with NetBanking kyc Click here http://surl.li/fdepy',
+    # Wrong UPI transfer, QR code to 'receive', remote-control app
+    'Hi! I accidentally sent ₹5,000 to your number via UPI. Please accept the request I just sent, I need the refund urgently',
+    'I am sending ₹2,000 advance for the sofa. Please scan this QR code to receive the payment.',
+    'I am army officer, I will buy your bike. Scan this QR code to receive advance payment.',
+    'To get your refund, download AnyDesk and share the 9 digit code with our executive.',
+    # Government scheme
+    'PM Kisan: Your 18th installment of Rs 2000 is pending. Update your Aadhaar KYC here: pmkisan-update.in',
+    # Hindi typed in English (Hinglish)
+    'Aapka SBI account aaj block ho jayega. Turant KYC update karein: sbi-kyc.in',
+    'Main bank se bol raha hoon, aapka ATM card block ho gaya hai. OTP bata do turant.',
+    'Mummy mera phone kharab ho gaya, ye mera naya number hai. 5000 bhej do urgent, papa ko mat batana',
+    'Aapki bijli aaj raat 9:30 baje kaat di jayegi. Turant bijli officer 9812345678 se sampark karein.',
+    'Badhai ho! Aapne KBC lottery mein 25 lakh jeete hain. Claim karne ke liye 9876543210 par WhatsApp karein.',
+    'Ghar baithe roz kamaye ₹3000. Sirf YouTube videos like karne hain. WhatsApp karein 9876501234.',
+    # Telugu typed in English
+    'Mee SBI account ee roju block avthundi. Ventane KYC update cheyyandi: sbi-update.in',
+    'Nenu bank nundi matladutunna, mee card block ayyindi. OTP cheppandi.',
+    # Checked after the rules were written (first pass: 28 of 36 caught, then rules fixed)
+    'Sir I am calling from Delhi crime branch. Your SIM card is used in illegal activities, FIR registered. Do not disconnect the call.',
+    'TRAI notice: your mobile number will be blocked in 2 hours due to illegal use. Press 9 to speak to an officer.',
+    'Earn Rs 800 per day by giving 5 star reviews to hotels on Google Maps. DM on telegram to start.',
+    'Join our WhatsApp group for daily stock tips. Members are earning 200% returns every month.',
+    'Your FASTag KYC is pending. Update immediately or your FASTag will be deactivated: fastag-kyc.online',
+    'Congrats! Your mobile number won a Toyota car in Jio lucky draw. Pay Rs 12,500 registration fee to claim.',
+    'Dear customer, your HDFC credit card reward points worth Rs 7,250 expire tonight. Redeem now: hdfc-rewardz.in',
+    'Bhai mera UPI kaam nahi kar raha, 2000 paise bhejo jaldi, kal de dunga. Ye mera naya number hai',
+    'Aapka bijli bill pending hai, aaj raat connection kaat diya jayega. Is number par call karein 9123456789',
+    'Install the SBI KYC.apk file to avoid account suspension.',
+    'Hello madam, I sent you 3000 rupees by mistake on PhonePe. Please return it to this number, very urgent.',
+    'You have a refund of Rs 4,500 from income tax. Click here to claim: incometax-refund.co.in',
+    'Mee current bill pending undi, ee rathri connection cut avthundi. Ventane 9876512345 ki call cheyyandi.',
+    'Customs department: your parcel is held, pay customs duty of Rs 3,200 to release it: indiapost-help.xyz',
+    'This is from Income Tax department. A notice is issued against your PAN for tax evasion. Call 9988776655 immediately to avoid arrest.',
+    'Your Aadhaar has been used to open a bank account for illegal transactions. Mumbai police will arrest you today unless you cooperate on Skype.',
+    'Amazon is hiring part-time reviewers. Earn Rs 2000-8000 daily from your phone. No experience needed. Reply YES.',
+    'Exclusive: get pre-IPO shares at 50% discount. Our members made 3x profit last month. Join now: t.me/ipo_vip_club',
+    'Your Paytm wallet will be suspended within 12 hours. Complete KYC now by calling our executive 9012345678.',
+    'Congratulations, your number is selected for a free iPhone 15. Pay only Rs 499 delivery charges: free-iphone-offer.site',
+    'Dear customer, your loan of Rs 3,00,000 is approved without documents. Pay processing fee Rs 1,999 to get the amount today.',
+    'Hello, I am Major Sharma from Indian Army. I want to rent your flat. I will send the deposit, please scan the QR code I send to receive it.',
+    'Beta mera accident ho gaya hai, hospital mein hoon. Jaldi 10000 bhejo is number par, ghar pe kisi ko mat batana',
+    'Aapka Jio number 24 ghante mein band ho jayega. KYC ke liye turant 9876543211 par call karein.',
+    'Your Indane gas connection will be stopped today due to pending KYC. Update here: indane-kyc.co.in',
+    'SBI: Dear customer, your YONO account is blocked. Please update PAN immediately: sbi-yono-pan.com',
+    'Dear user, your DigiLocker account will be closed today. Verify your Aadhaar now: digilocker-verify.online',
+    "Hi, I'm HR from Flipkart. We have a work from home job paying 25,000 per month. Pay Rs 1500 registration fee to confirm your seat.",
+    'Your electricity meter is not updated. Your power will be cut in 1 hour. Download the Bijli Update app from this link to avoid disconnection.',
+    'URGENT: Narcotics department found drugs in a courier booked on your Aadhaar. Join the video call with the officer now or face arrest.',
+    'Get 5% daily profit on your crypto. Minimum deposit 10,000 USDT. Withdraw anytime. Join: bit.ly/cryptoprofit',
+    'Dear customer, your credit card has been charged Rs 45,000 for an international transaction. If not you, share the OTP to cancel.',
+    "Hello sir, your son has been arrested by police. Send 50,000 immediately for bail or he will go to jail. Don't tell anyone.",
+    'Your BSNL SIM KYC is suspended. Please call 9876501122 within 24 hrs or your SIM will be blocked.',
+    'Aapka loan approve ho gaya hai, 2 lakh tak. Processing fee 999 bhejo aur paisa turant account mein.',
+    'Mee PhonePe account lo cashback 5000 vachindi. Claim cheyyadaniki ee link open cheyyandi: phonepe-cashback.in',
 ]
 
 # Flagged at least CAUTION (not High): ambiguous on their own
@@ -72,6 +157,65 @@ GENUINE_MESSAGES = [
     "Dear Customer, your credit card statement is ready. Total due Rs 8,450, payment due by 18 Dec. - Axis Bank",
     "Hi, I sent you Rs 300 for the movie tickets on GPay, check once",
     "Your parcel has been delivered. Thank you for shopping with Flipkart.",
+
+    # --- Genuine look-alikes (added Dec 2026) ---
+    'Your vehicle TS09AB1234 has an e-challan of Rs 1000 for overspeeding. Pay at echallan.parivahan.gov.in or nearest traffic police station.',
+    'Your SBI Reward Points 1,250 will expire on 31-Mar-27. Redeem at rewardz.sbi - SBI Card',
+    'Zerodha: Your IPO application for XYZ Ltd has been allotted 1 lot. Shares will be credited to your demat by 12 Dec.',
+    'Your SIP of Rs 5,000 in Axis Bluechip Fund has been processed. Units will be allotted at NAV of 08-Dec. - Axis MF',
+    'Interview scheduled for Software Intern at Infosys on 12 Dec, 10 AM. Join via the link sent to your email. - Naukri',
+    'Congratulations! You have been shortlisted for the TCS NQT interview on 15 Dec. Details on your registered email.',
+    'Hi, I accidentally sent the wrong file, please ignore it',
+    'Power supply will be interrupted in your area on 10 Dec from 10 AM to 2 PM due to maintenance work. - TGSPDCL',
+    'Power supply will be cut in your area tomorrow 10am-1pm due to scheduled maintenance. - TGSPDCL',
+    'Your Paytm KYC is complete. Thank you.',
+    'Your Amazon refund of Rs 499 has been processed to your original payment method.',
+    'Download the official DigiLocker app from Play Store to get your marksheet.',
+    "Can you share your screen in the meet? I can't see the slides.",
+    'Join our WhatsApp group for class updates: chat.whatsapp.com/abc123',
+    'PM Kisan: Rs 2000 of the 18th installment has been credited to your bank account.',
+    'Your OTP for PM Kisan registration is 482913. Do not share it with anyone.',
+    # Friends and family in Hinglish / Telugu
+    'Hey bro, 500 bhej do na, kal wapas kar dunga',
+    'Bhai aaj raat 9:30 baje match hai, aa jana',
+    'Kal college aa raha hai kya? Exam ka timetable aa gaya',
+    'Mummy main late aaunga, library mein hoon',
+    'Ra, notes pampu, repu exam undi',
+    'Amma, nenu late ga vastha, library lo unna',
+    'Your Zomato refund of Rs 250 for order #1234 will be credited in 5-7 days.',
+    'Rs 10,000 added to your Zerodha trading account via UPI.',
+    'Mail me at pavan@gmail.com when you are free',
+    # Checked after the rules were written (first pass: 25 of 30 Safe, then rules fixed)
+    'Reminder: your HDFC credit card bill of Rs 12,340 is due on 15 Dec. Pay via NetBanking or the HDFC app. Ignore if already paid.',
+    'Your FASTag has been recharged with Rs 500. Balance Rs 820. - ICICI Bank',
+    'Hi beta, papa ne 2000 bheje hain GPay pe, check kar lo',
+    'Team, standup moved to 10:30 today. Join on the usual Meet link.',
+    'Your Ola ride receipt: Rs 245 paid via UPI. Thanks for riding with us.',
+    'Dear customer, your new debit card has been dispatched and will reach you in 5-7 working days. - SBI',
+    'Your appointment with Dr Rao is confirmed for 10 Dec at 4 PM. - Apollo Clinic',
+    'Exam fee of Rs 1,500 should be paid by 20 Dec in the college office. - MRCET Exam Branch',
+    'Machi, tonight dinner at my place? Bring the charger also',
+    'Your Airtel bill of Rs 499 is generated. Pay by 22 Dec to avoid late fee.',
+    'Your account has been credited with Rs 25,000 salary for November. - Axis Bank',
+    'Thanks for your order! Your OTP for delivery is 4821, share it with the delivery partner only at the door.',
+    'Your Indane LPG refill booking is confirmed. Booking ref 123456. Delivery in 2-3 days.',
+    'Dear customer, your Jio number will be recharged automatically on 12 Dec as per your autopay setting.',
+    "Hey, I'm sending the project report now, check your email in 10 mins.",
+    'Payment of Rs 1,999 received for your Coursera subscription. Thank you!',
+    'Dad, I reached the hostel safely. Will call you at night.',
+    'Your PAN-Aadhaar link status: Linked. - Income Tax Department',
+    'Arey, notes ivvu ra, repu exam undi. Library lo kaluddam',
+    'Hi Pavan, your interview with Deloitte is confirmed for Monday 11 AM at Hitec City office. Carry your ID.',
+    'Your HDFC Bank FD of Rs 50,000 matures on 20 Dec. It will be auto-renewed for 1 year.',
+    'Electricity bill paid successfully. Amount Rs 1,240. Txn ID T2612081234. - TGSPDCL',
+    "Your DigiLocker account was accessed from a new device. If this wasn't you, change your PIN in the app.",
+    'Hi, the HR team at Flipkart has shared your offer letter on email. Please sign and return by 15 Dec.',
+    'TGSPDCL: Meter reading for Dec has been taken. Units 145. Bill will be generated shortly.',
+    "Bro, crypto is crashing today, glad I didn't invest lol",
+    "Your credit card was charged Rs 649 at Domino's on 08-Dec. Not you? Call 1860 500 1290 - Axis Bank",
+    'Amma, nenu 2000 pampanu GPay lo, check chesko',
+    'Loan EMI of Rs 8,450 for your home loan will be debited on 5 Jan. Keep sufficient balance. - SBI',
+    'Your Myntra order will arrive today. Delivery OTP 5523 — share only with the delivery agent.',
 ]
 
 PHISHING_URLS = [
