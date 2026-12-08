@@ -90,6 +90,32 @@ Open http://localhost:10000 for the application and http://localhost:10000/docs 
 
 
 
+\## Testing
+
+`python tests/real_examples.py` checks the detectors against real examples: scam SMS published by Indian fraud-awareness sites, genuine bank/shop/college messages, reported phishing links from the public Phishing.Database project, and genuine Indian websites. Add `--live https://scam-sheild-i9fz.onrender.com` to run the same checks, plus audio uploads, against a running server.
+
+Latest results (December 2026):
+
+\- Scam SMS: 17/17 High or Critical; the one ambiguous refund message is Caution
+
+\- Genuine messages: 14/14 Safe
+
+\- Phishing links: 283/300 warned in a random sample (189 High or Critical); genuine sites: 30/30 Safe
+
+\- Audio on Render: real English speech is transcribed accurately (Whisper's JFK sample, a 3-minute lecture trimmed to 60 seconds); English scam calls are Critical; a normal call is Safe
+
+
+
+\## Known Limitations
+
+\- Rules are keyword and pattern based, so new scam wording can slip through and some unusual genuine messages may get a warning.
+
+\- Hindi, Telugu and other Indian-language speech is not transcribed reliably: the tiny Whisper model that fits the free 512 MB plan is weak at these languages. A larger model needs a bigger server.
+
+\- The free Render plan sleeps after 15 minutes without visitors; the first visit after that takes about a minute.
+
+
+
 \## Author
 
 Pavan Kumar Enti
