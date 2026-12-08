@@ -45,25 +45,37 @@ a:hover { text-decoration: underline; }
         <div class="message" id="message" role="status"></div>
     </form>
     <p class="switch">New to Scam Shield? <a href="signup.html">Create an account</a></p>
-    <p class="note">Local prototype: details are saved only in this browser. Do not use real sensitive information.</p>
+    <p class="note">Your account is saved securely on the ScamShield server, so you can log in from any device. Passwords are stored only as salted hashes.</p>
 </main>
 <script>
-const accounts = () => JSON.parse(localStorage.getItem('scanShieldAccounts') || '[]');
-const savedIdentity = localStorage.getItem('scanShieldSession');
-if (savedIdentity) document.getElementById('identity').value = savedIdentity;
-document.getElementById('login-form').addEventListener('submit', event => {
+fetch('/api/me', { credentials: 'same-origin' }).then(response => {
+    if (response.ok) window.location.replace('scam.html');
+}).catch(() => {});
+
+document.getElementById('login-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const identity = document.getElementById('identity').value.trim().toLowerCase();
-    const password = document.getElementById('password').value;
-    const account = accounts().find(item => (item.email === identity || item.mobile === identity) && item.password === password);
-    if (!account) {
-        const message = document.getElementById('message');
-        message.textContent = 'We could not match those details. Check your email/mobile number and password.';
+    const message = document.getElementById('message');
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    try {
+        const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({
+                identity: document.getElementById('identity').value.trim().toLowerCase(),
+                password: document.getElementById('password').value
+            })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || 'Could not log in. Please try again.');
+        window.location.href = 'scam.html';
+    } catch (error) {
+        message.textContent = typeof error.message === 'string' ? error.message : 'Could not log in. Please try again.';
         message.classList.add('visible');
-        return;
+    } finally {
+        if (button) button.disabled = false;
     }
-    localStorage.setItem('scanShieldSession', account.identity);
-    window.location.href = 'scam.html';
 });
 </script>
 </body>

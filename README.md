@@ -78,7 +78,9 @@ Open http://localhost:10000 for the application and http://localhost:10000/docs 
 
 \- Audio anomaly checks are heuristic indicators, not definitive AI voice or deepfake detection.
 
-\- The current login/signup implementation uses browser localStorage. Do not use real passwords or sensitive information until secure server-side authentication is implemented.
+\- Accounts are stored on the server. Passwords are saved only as salted PBKDF2-SHA256 hashes, sessions use random tokens in HttpOnly cookies, and repeated failed log-ins are blocked for 15 minutes.
+
+\- Set the `DATABASE_URL` environment variable to a Postgres database (for example a free Neon database) so accounts survive restarts. Without it, accounts are kept in a local SQLite file, which Render's free plan erases whenever the app restarts or sleeps.
 
 \- Threat-history access and deletion are disabled until authentication and authorization are configured.
 

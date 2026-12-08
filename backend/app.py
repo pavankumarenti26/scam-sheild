@@ -1,9 +1,10 @@
 import os
+import time
 import uuid
 import json
 from pathlib import Path
 
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
@@ -18,6 +19,18 @@ from database import (
     save_threat,
     get_recent_threats,
     delete_all_threats
+)
+
+from accounts import (
+    AccountError,
+    SESSION_SECONDS,
+    init_accounts,
+    create_user,
+    authenticate,
+    start_session,
+    user_for_session,
+    end_session,
+    public_profile
 )
 
 
@@ -46,6 +59,7 @@ app = FastAPI(
 # ============================================================
 
 init_database()
+init_accounts()
 
 
 # ============================================================
@@ -889,3 +903,111 @@ def scam_html_page():
     return FileResponse(
         file_path
     )
+
+
+
+# ============================================================
+# ACCOUNTS (sign up, log in, log out)
+# ============================================================
+
+SESSION_COOKIE = "scamshield_session"
+
+# Simple brute-force protection: 5 failed log-ins per account per 15 minutes
+MAX_FAILED_LOGINS = 5
+FAILED_LOGIN_WINDOW = 15 * 60
+failed_logins = {}
+
+
+class SignupRequest(BaseModel):
+    name: str
+    age: str = ""
+    mobile: str
+    gender: str = ""
+    address: str = ""
+    email: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    identity: str
+    password: str
+
+
+def set_session_cookie(response: Response, request: Request, token: str):
+    secure = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto") == "https"
+    )
+    response.set_cookie(
+        SESSION_COOKIE,
+        token,
+        max_age=SESSION_SECONDS,
+        httponly=True,
+        secure=secure,
+        samesite="lax",
+        path="/"
+    )
+
+
+@app.post("/api/signup")
+def signup(data: SignupRequest, request: Request, response: Response):
+
+    fields = data.model_dump() if hasattr(data, "model_dump") else data.dict()
+
+    try:
+        user = create_user(fields)
+    except AccountError as error:
+        raise HTTPException(status_code=400, detail=str(error))
+
+    set_session_cookie(response, request, start_session(user["id"]))
+
+    return {"user": public_profile(user)}
+
+
+@app.post("/api/login")
+def login(data: LoginRequest, request: Request, response: Response):
+
+    key = data.identity.strip().lower()
+    now = time.time()
+    recent = [
+        moment for moment in failed_logins.get(key, [])
+        if now - moment < FAILED_LOGIN_WINDOW
+    ]
+
+    if len(recent) >= MAX_FAILED_LOGINS:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many failed attempts. Please try again in 15 minutes."
+        )
+
+    try:
+        user = authenticate(data.identity, data.password)
+    except AccountError as error:
+        recent.append(now)
+        failed_logins[key] = recent
+        raise HTTPException(status_code=401, detail=str(error))
+
+    failed_logins.pop(key, None)
+    set_session_cookie(response, request, start_session(user["id"]))
+
+    return {"user": public_profile(user)}
+
+
+@app.get("/api/me")
+def current_user(request: Request):
+
+    user = user_for_session(request.cookies.get(SESSION_COOKIE))
+
+    if not user:
+        raise HTTPException(status_code=401, detail="Not logged in")
+
+    return {"user": user}
+
+
+@app.post("/api/logout")
+def logout(request: Request, response: Response):
+
+    end_session(request.cookies.get(SESSION_COOKIE))
+    response.delete_cookie(SESSION_COOKIE, path="/")
+
+    return {"ok": True}

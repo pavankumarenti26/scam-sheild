@@ -5,3 +5,4 @@ openai-whisper
 librosa
 numpy
 scipy
+psycopg[binary]

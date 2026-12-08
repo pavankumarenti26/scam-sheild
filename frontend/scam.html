@@ -678,6 +678,21 @@ textarea:focus-visible {
     color: #ffd285;
 }
 
+.result.danger {
+    background: #4a1a22;
+    color: #ffb3bd;
+}
+
+.result strong {
+    display: block;
+    margin-bottom: 6px;
+}
+
+.result ul {
+    margin: 8px 0 0;
+    padding-left: 20px;
+}
+
 .field-label {
     color: #c3d0dc;
     font-size: 13px;
@@ -1154,13 +1169,13 @@ textarea:focus-visible {
                 </div>
                 <div class="auth-field full">
                     <label for="signup-password">Create password</label>
-                    <input id="signup-password" type="password" autocomplete="new-password" minlength="6" required placeholder="At least 6 characters">
+                    <input id="signup-password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
                 </div>
             </div>
             <button class="auth-submit" type="submit">Create Scam Shield account</button>
         </form>
         <div class="auth-result" id="auth-result" role="status"></div>
-        <p class="auth-note">Local prototype: account details are saved only in this browser using local storage. Do not use real sensitive information.</p>
+        <p class="auth-note">Your account is saved securely on the ScamShield server, so you can log in from any device. Passwords are stored only as salted hashes.</p>
     </div>
 </section>
 
@@ -1256,7 +1271,7 @@ textarea:focus-visible {
         <section class="panel" id="message-check">
             <div class="form-card">
                 <h2>Scan a message</h2>
-                <p>Paste the message below. Your text stays in this browser.</p>
+                <p>Paste the message below. It is sent to the ScamShield server to be checked.</p>
                 <form class="check-form" id="message-form">
                     <textarea id="message-input" rows="7" placeholder="Paste a suspicious message here..." required></textarea>
                     <button class="primary-button" type="submit">Analyze message</button>
@@ -1330,7 +1345,7 @@ textarea:focus-visible {
                 </div>
                 <div class="thank-you">
                     <strong>Thank you for using Scam Shield.</strong>
-                    <span>Your checks stay private in this browser. Keep pausing, checking, and protecting yourself before you act.</span>
+                    <span>Keep pausing, checking, and protecting yourself before you act.</span>
                 </div>
             </div>
         </section>
@@ -1359,8 +1374,20 @@ textarea:focus-visible {
 </div>
 
 <script>
-if (!localStorage.getItem('scanShieldSession')) {
-    window.location.replace('index.html');
+async function api(path, body) {
+    const response = await fetch(path, {
+        method: body === undefined ? 'GET' : 'POST',
+        headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const error = new Error(typeof data.detail === 'string' ? data.detail : 'Something went wrong. Please try again.');
+        error.status = response.status;
+        throw error;
+    }
+    return data;
 }
 
 const authScreen = document.getElementById('auth-screen');
@@ -1370,12 +1397,6 @@ const authSubtitle = document.getElementById('auth-subtitle');
 const authResult = document.getElementById('auth-result');
 const loginForm = document.getElementById('login-form');
 const signupForm = document.getElementById('signup-form');
-const accountKey = 'scanShieldAccounts';
-const sessionKey = 'scanShieldSession';
-
-function getAccounts() {
-    return JSON.parse(localStorage.getItem(accountKey) || '[]');
-}
 
 function showAuthMessage(message) {
     authResult.textContent = message;
@@ -1383,7 +1404,6 @@ function showAuthMessage(message) {
 }
 
 function enterApp(account) {
-    localStorage.setItem(sessionKey, account.identity);
     authScreen.style.display = 'none';
     appShell.classList.remove('logged-in');
     const initials = account.name.split(/\s+/).map(part => part[0]).join('').slice(0, 2).toUpperCase();
@@ -1417,50 +1437,45 @@ document.querySelectorAll('[data-auth]').forEach(button => {
     button.addEventListener('click', () => showAuthMode(button.dataset.auth));
 });
 
-signupForm.addEventListener('submit', event => {
+signupForm.addEventListener('submit', async event => {
     event.preventDefault();
-    const account = {
-        name: document.getElementById('signup-name').value.trim(),
-        age: document.getElementById('signup-age').value,
-        mobile: document.getElementById('signup-mobile').value.trim(),
-        gender: document.getElementById('signup-gender').value,
-        address: document.getElementById('signup-address').value.trim(),
-        email: document.getElementById('signup-email').value.trim().toLowerCase(),
-        password: document.getElementById('signup-password').value,
-        identity: document.getElementById('signup-email').value.trim().toLowerCase()
-    };
-    const accounts = getAccounts();
-    if (accounts.some(existing => existing.identity === account.identity || existing.mobile === account.mobile)) {
-        showAuthMessage('An account with this email or mobile number already exists. Please log in.');
-        return;
+    try {
+        const data = await api('/api/signup', {
+            name: document.getElementById('signup-name').value.trim(),
+            age: document.getElementById('signup-age').value,
+            mobile: document.getElementById('signup-mobile').value.trim(),
+            gender: document.getElementById('signup-gender').value,
+            address: document.getElementById('signup-address').value.trim(),
+            email: document.getElementById('signup-email').value.trim().toLowerCase(),
+            password: document.getElementById('signup-password').value
+        });
+        enterApp(data.user);
+    } catch (error) {
+        showAuthMessage(error.message);
     }
-    accounts.push(account);
-    localStorage.setItem(accountKey, JSON.stringify(accounts));
-    enterApp(account);
 });
 
-loginForm.addEventListener('submit', event => {
+loginForm.addEventListener('submit', async event => {
     event.preventDefault();
-    const identity = document.getElementById('login-identity').value.trim().toLowerCase();
-    const password = document.getElementById('login-password').value;
-    const account = getAccounts().find(item => (item.email === identity || item.mobile === identity) && item.password === password);
-    if (!account) {
-        showAuthMessage('We could not match those details. Check your email/mobile number and password.');
-        return;
+    try {
+        const data = await api('/api/login', {
+            identity: document.getElementById('login-identity').value.trim().toLowerCase(),
+            password: document.getElementById('login-password').value
+        });
+        enterApp(data.user);
+    } catch (error) {
+        showAuthMessage(error.message);
     }
-    enterApp(account);
 });
 
-function logout() {
-    localStorage.removeItem(sessionKey);
+async function logout() {
+    try { await api('/api/logout', {}); } catch (error) { /* already logged out */ }
     window.location.href = 'index.html';
 }
 
 document.getElementById('logout-button').addEventListener('click', logout);
 document.getElementById('profile-logout').addEventListener('click', logout);
 
-const savedIdentity = localStorage.getItem(sessionKey);
-if (savedIdentity) document.getElementById('login-identity').value = savedIdentity;
 
 const panels = document.querySelectorAll('.panel');
 const navButtons = document.querySelectorAll('.nav button');
@@ -1487,8 +1502,9 @@ function showPanel(panelId) {
     localStorage.setItem('scanShieldLastPanel', panelId);
 }
 
-const savedAccount = getAccounts().find(account => account.identity === savedIdentity);
-if (savedAccount) enterApp(savedAccount);
+api('/api/me')
+    .then(data => enterApp(data.user))
+    .catch(() => window.location.replace('index.html'));
 
 document.getElementById('clear-session').addEventListener('click', () => {
     document.querySelectorAll('form').forEach(form => form.reset());
@@ -1529,18 +1545,60 @@ function showResult(element, message, type) {
     element.className = `result visible ${type}`;
 }
 
-document.getElementById('message-form').addEventListener('submit', event => {
+function showRiskResult(element, risk, reasons) {
+    const level = risk.risk_level || 'SAFE';
+    const type = level === 'SAFE' ? 'safe' : (level === 'CAUTION' ? 'warning' : 'danger');
+    const advice = {
+        SAFE: 'No common scam signals found. Stay cautious with unknown senders.',
+        CAUTION: 'Be careful. Check with the sender through an official number before you act.',
+        HIGH: 'Verify before paying. Call the bank or person on a number you already trust.',
+        CRITICAL: 'Do not send money or share any OTP, PIN or password.'
+    }[level] || '';
+    element.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = `${level} risk · ${risk.risk_score}/100`;
+    const text = document.createElement('span');
+    text.textContent = advice;
+    element.append(heading, text);
+    if (reasons.length) {
+        const list = document.createElement('ul');
+        reasons.forEach(reason => {
+            const item = document.createElement('li');
+            item.textContent = reason;
+            list.append(item);
+        });
+        element.append(list);
+    }
+    element.className = `result visible ${type}`;
+}
+
+function localMessageCheck(message) {
+    const warningWords = ['urgent', 'immediately', 'otp', 'pin', 'password', 'verify', 'kyc', 'blocked',
+        'suspended', 'pay', 'send money', 'upi', 'gift card', 'lottery', 'prize', 'click', 'bank'];
+    return warningWords.filter(word => message.includes(word));
+}
+
+document.getElementById('message-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const message = document.getElementById('message-input').value.toLowerCase();
-    const warningWords = ['urgent', 'password', 'verify', 'gift card', 'send money', 'click now'];
-    const matches = warningWords.filter(word => message.includes(word));
+    const text = document.getElementById('message-input').value;
     const result = document.getElementById('message-result');
-    if (matches.length) {
-        showResult(result, `Warning: this message contains ${matches.length} common scam signal${matches.length > 1 ? 's' : ''}. Do not share personal information.`, 'warning');
-        addActivity('Message scan flagged a warning');
-    } else {
-        showResult(result, 'No common scam signals found. Stay cautious with unknown senders.', 'safe');
-        addActivity('Message scan completed');
+    const button = event.submitter;
+    if (button) button.disabled = true;
+    showResult(result, 'Checking the message...', 'warning');
+    try {
+        const data = await api('/analyze-text', { text });
+        showRiskResult(result, data.risk, data.reasons || []);
+        addActivity(data.risk.risk_level === 'SAFE' ? 'Message scan completed' : `Message scan: ${data.risk.risk_level} risk`);
+    } catch (error) {
+        const matches = localMessageCheck(text.toLowerCase());
+        if (matches.length) {
+            showResult(result, `Could not reach the server, so this is a quick check only: ${matches.length} warning word${matches.length > 1 ? 's' : ''} found (${matches.join(', ')}). Be careful.`, 'warning');
+        } else {
+            showResult(result, 'Could not reach the server, and the quick check found no warning words. Try again in a moment.', 'warning');
+        }
+        addActivity('Message scan (offline check)');
+    } finally {
+        if (button) button.disabled = false;
     }
 });
 

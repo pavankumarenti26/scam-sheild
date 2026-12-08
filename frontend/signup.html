@@ -45,17 +45,19 @@ a:hover { text-decoration: underline; }
             <label>Gender<select id="gender" required><option value="" selected disabled>Select</option><option>Female</option><option>Male</option><option>Non-binary</option><option>Prefer not to say</option></select></label>
             <label class="full">Address<input id="address" type="text" autocomplete="street-address" placeholder="Your address" required></label>
             <label class="full">Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
-            <label class="full">Create password<input id="password" type="password" autocomplete="new-password" minlength="6" placeholder="At least 6 characters" required></label>
+            <label class="full">Create password<input id="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required></label>
         </div>
         <button type="submit">Create Scam Shield account</button>
         <div class="message" id="message" role="status"></div>
     </form>
     <p class="switch">Already have an account? <a href="login.html">Log in</a></p>
-    <p class="note">Local prototype: details are saved only in this browser. Do not use real sensitive information.</p>
+    <p class="note">Your account is saved securely on the ScamShield server, so you can log in from any device. Passwords are stored only as salted hashes.</p>
 </main>
 <script>
-document.getElementById('signup-form').addEventListener('submit', event => {
+document.getElementById('signup-form').addEventListener('submit', async event => {
     event.preventDefault();
+    const message = document.getElementById('message');
+    const button = event.submitter;
     const account = {
         name: document.getElementById('name').value.trim(),
         age: document.getElementById('age').value,
@@ -63,20 +65,25 @@ document.getElementById('signup-form').addEventListener('submit', event => {
         gender: document.getElementById('gender').value,
         address: document.getElementById('address').value.trim(),
         email: document.getElementById('email').value.trim().toLowerCase(),
-        password: document.getElementById('password').value,
-        identity: document.getElementById('email').value.trim().toLowerCase()
+        password: document.getElementById('password').value
     };
-    const accounts = JSON.parse(localStorage.getItem('scanShieldAccounts') || '[]');
-    const message = document.getElementById('message');
-    if (accounts.some(existing => existing.identity === account.identity || existing.mobile === account.mobile)) {
-        message.textContent = 'An account with this email or mobile number already exists. Please log in.';
+    if (button) button.disabled = true;
+    try {
+        const response = await fetch('/api/signup', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify(account)
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || 'Could not create the account. Please try again.');
+        window.location.href = 'scam.html';
+    } catch (error) {
+        message.textContent = typeof error.message === 'string' ? error.message : 'Could not create the account. Please try again.';
         message.classList.add('visible');
-        return;
+    } finally {
+        if (button) button.disabled = false;
     }
-    accounts.push(account);
-    localStorage.setItem('scanShieldAccounts', JSON.stringify(accounts));
-    localStorage.setItem('scanShieldSession', account.identity);
-    window.location.href = 'scam.html';
 });
 </script>
 </body>
