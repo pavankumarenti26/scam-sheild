@@ -1311,7 +1311,7 @@ textarea:focus-visible {
                     <label class="file-picker" for="call-audio-input">
                         <strong>Attach the call recording (optional)</strong>
                         <span>It is transcribed with Whisper and checked with your notes</span>
-                        <input id="call-audio-input" type="file" accept=".mp3,.wav,.m4a,.mp4,.ogg,.webm,audio/*">
+                        <input id="call-audio-input" type="file" accept=".mp3,.wav,.m4a,.mp4,.ogg,.webm,.opus,.aac,.flac,.3gp,audio/*">
                     </label>
                     <audio class="audio-preview" id="call-audio-preview" controls></audio>
                     <button class="primary-button" type="submit">Analyze caller</button>
@@ -1327,8 +1327,8 @@ textarea:focus-visible {
                 <form class="check-form" id="audio-form">
                     <label class="file-picker" for="audio-input">
                         <strong>Choose an audio recording</strong>
-                        <span>MP3, WAV, M4A, MP4, OGG or WEBM</span>
-                        <input id="audio-input" type="file" accept=".mp3,.wav,.m4a,.mp4,.ogg,.webm,audio/*" required>
+                        <span>MP3, WAV, M4A, OGG, WEBM, OPUS, AAC, FLAC or 3GP · works best with English speech</span>
+                        <input id="audio-input" type="file" accept=".mp3,.wav,.m4a,.mp4,.ogg,.webm,.opus,.aac,.flac,.3gp,audio/*" required>
                     </label>
                     <audio class="audio-preview" id="audio-preview" controls></audio>
                     <div class="audio-facts" id="audio-facts" aria-live="polite">
@@ -1725,12 +1725,12 @@ callerNumberInput.addEventListener('change', async () => {
     }
 });
 
-const ALLOWED_AUDIO = ['.mp3', '.wav', '.m4a', '.mp4', '.ogg', '.webm'];
+const ALLOWED_AUDIO = ['.mp3', '.wav', '.m4a', '.mp4', '.ogg', '.webm', '.opus', '.aac', '.flac', '.3gp'];
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 
 function audioProblem(file) {
     const name = (file.name || '').toLowerCase();
-    if (!ALLOWED_AUDIO.some(ext => name.endsWith(ext))) return 'Please choose an MP3, WAV, M4A, MP4, OGG or WEBM file.';
+    if (!ALLOWED_AUDIO.some(ext => name.endsWith(ext))) return 'Please choose an MP3, WAV, M4A, MP4, OGG, WEBM, OPUS, AAC, FLAC or 3GP file.';
     if (file.size > MAX_AUDIO_BYTES) return 'This file is larger than 10 MB. Please trim it or choose a shorter recording.';
     if (!file.size) return 'This file is empty.';
     return '';

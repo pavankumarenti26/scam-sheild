@@ -11,3 +11,6 @@ __pycache__/
 *.webm
 .env
 .git/
+# Test recordings are part of the test suite
+!tests/samples/
+!tests/samples/*

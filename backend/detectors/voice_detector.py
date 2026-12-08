@@ -82,7 +82,7 @@ def load_audio(audio_path):
     except Exception as error:
         raise AudioError(
             "Could not read this file as audio. "
-            "Try an MP3, WAV, M4A, MP4, OGG or WEBM recording."
+            "Try an MP3, WAV, M4A, OGG, WEBM, OPUS, AAC, FLAC or 3GP recording."
         ) from error
 
     if audio is None or len(audio) == 0:

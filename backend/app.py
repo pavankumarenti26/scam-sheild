@@ -75,7 +75,11 @@ ALLOWED_AUDIO_EXTENSIONS = {
     ".m4a",
     ".mp4",
     ".ogg",
-    ".webm"
+    ".webm",
+    ".opus",
+    ".aac",
+    ".flac",
+    ".3gp"
 }
 
 
@@ -166,6 +170,16 @@ def save_analysis(
 # ============================================================
 # BASIC API STATUS
 # ============================================================
+
+@app.middleware("http")
+async def no_stale_pages(request: Request, call_next):
+    response = await call_next(request)
+    content_type = response.headers.get("content-type", "")
+    if content_type.startswith(("text/html", "application/javascript", "text/javascript")):
+        # Browsers re-check pages each visit, so a new deploy shows at once
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
 
 @app.get("/api")
 def api_status():
@@ -586,8 +600,8 @@ async def analyze_audio_endpoint(
             status_code=400,
             detail=(
                 "Unsupported audio format. "
-                "Allowed formats: MP3, WAV, M4A, MP4, "
-                "OGG and WEBM."
+                "Allowed formats: MP3, WAV, M4A, MP4, OGG, "
+                "WEBM, OPUS, AAC, FLAC and 3GP."
             )
         )
 
