@@ -2,7 +2,5 @@ fastapi
 uvicorn
 python-multipart
 faster-whisper
-librosa
 numpy
-scipy
 psycopg[binary]

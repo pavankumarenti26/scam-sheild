@@ -3,7 +3,7 @@ Audio analysis for ScamShield.
 
 1. Decode the upload (MP3, WAV, M4A, MP4, OGG, WEBM) to 16 kHz mono with
    FFmpeg's libraries (bundled through PyAV, so no system FFmpeg is needed).
-2. Measure simple acoustic features with librosa.
+2. Measure simple acoustic features (RMS energy, spectral centroid) with NumPy.
 3. Transcribe the speech with OpenAI's Whisper "tiny" model, run through
    faster-whisper (CTranslate2, int8). This uses a fraction of the memory of
    the PyTorch version, so it fits Render's 512 MB free plan.
@@ -45,7 +45,8 @@ def get_model():
             WHISPER_MODEL_SIZE,
             device="cpu",
             compute_type="int8",
-            cpu_threads=2
+            cpu_threads=1,
+            num_workers=1
         )
     return model
 
@@ -91,26 +92,53 @@ def load_audio(audio_path):
     return np.asarray(audio, dtype=np.float32)
 
 
+FRAME_LENGTH = 2048
+HOP_LENGTH = 512
+
+
+def _frames(audio):
+    """Split audio into overlapping frames, centred like librosa does."""
+    padded = np.pad(audio, FRAME_LENGTH // 2, mode="constant")
+    if len(padded) < FRAME_LENGTH:
+        padded = np.pad(padded, (0, FRAME_LENGTH - len(padded)))
+    count = 1 + (len(padded) - FRAME_LENGTH) // HOP_LENGTH
+    return np.lib.stride_tricks.as_strided(
+        padded,
+        shape=(count, FRAME_LENGTH),
+        strides=(padded.strides[0] * HOP_LENGTH, padded.strides[0]),
+        writeable=False
+    )
+
+
 def calculate_audio_anomaly(audio, sample_rate):
     """
     Calculate a simple explainable audio anomaly signal.
 
     This is NOT a definitive AI/deepfake detector.
     It only identifies unusual acoustic characteristics.
-    """
-    import librosa
 
-    # Calculate RMS energy
-    rms = librosa.feature.rms(y=audio)[0]
+    RMS energy and spectral centroid are computed with NumPy, the same
+    measures librosa provides, without librosa's ~130 MB of JIT memory
+    (which pushed the free 512 MB server over its limit).
+    """
+    frames = _frames(audio)
+
+    # RMS energy per frame
+    rms = np.sqrt(np.mean(frames.astype(np.float64) ** 2, axis=1))
 
     average_energy = float(np.mean(rms))
     energy_variation = float(np.std(rms))
 
-    # Calculate spectral centroid
-    spectral_centroid = librosa.feature.spectral_centroid(
-        y=audio,
-        sr=sample_rate
-    )[0]
+    # Spectral centroid per frame (Hann window, magnitude spectrum),
+    # computed in blocks to keep memory small on long recordings
+    window = np.hanning(FRAME_LENGTH).astype(np.float32)
+    freqs = np.fft.rfftfreq(FRAME_LENGTH, d=1.0 / sample_rate)
+    centroids = []
+    for start in range(0, len(frames), 256):
+        block = np.abs(np.fft.rfft(frames[start:start + 256] * window, axis=1))
+        total = block.sum(axis=1)
+        centroids.append(np.where(total > 0, (block * freqs).sum(axis=1) / np.maximum(total, 1e-12), 0.0))
+    spectral_centroid = np.concatenate(centroids) if centroids else np.zeros(1)
 
     average_centroid = float(np.mean(spectral_centroid))
 

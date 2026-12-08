@@ -16,7 +16,7 @@ ScamShield is a cybersecurity web application prototype that analyzes suspicious
 
 \- Audio transcription using Whisper (the tiny model through faster-whisper, so it fits Render's 512 MB free plan; other languages are translated to English before checking)
 
-\- Basic audio anomaly indicators using librosa
+\- Basic audio anomaly indicators (RMS energy and spectral centroid, computed with NumPy)
 
 \- Risk scoring and recommendations
 
@@ -38,7 +38,7 @@ ScamShield is a cybersecurity web application prototype that analyzes suspicious
 
 \- OpenAI Whisper (via faster-whisper / CTranslate2)
 
-\- librosa, NumPy, SciPy
+\- NumPy
 
 \- FFmpeg (through PyAV)
 
